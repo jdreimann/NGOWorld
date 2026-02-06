@@ -17,6 +17,15 @@ const Home = () => {
       showSuccessToast(authData?.data?.message);
       dispatch(updateUserData(authData.data.user));
       dispatch(toggleUserLogin());
+
+      // Track Google auth completion
+      if (typeof window !== "undefined" && window.pendo) {
+        window.pendo.track("google_auth_completed", {
+          user_type: authData.data.user?.userType || "unknown",
+          is_new_user: authData.data.user?.isNewUser || false,
+          email: authData.data.user?.email || "",
+        });
+      }
     } else {
       showErrorToast(authData?.message);
     }

@@ -59,6 +59,16 @@ const ProfileCompletion = ({ setShowEditModal, refreshProfileData }) => {
                   showSuccessToast(data?.data?.message);
                   setShowEditModal(false);
                   refreshProfileData();
+
+                  // Track profile completion
+                  if (typeof window !== "undefined" && window.pendo) {
+                    window.pendo.track("profile_completed", {
+                      user_type: "club",
+                      has_cover_image: !!credentials?.coverImage,
+                      description_length: credentials?.description?.length || 0,
+                      country: credentials?.address?.country || "",
+                    });
+                  }
                 }
               }}
             >

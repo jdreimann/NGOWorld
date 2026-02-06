@@ -29,6 +29,15 @@ const SignUp = () => {
   // Handlers
   const handleGoogle = async () => {
     const response = await GoogleAuth();
+
+    // Track Google auth initiation
+    if (typeof window !== "undefined" && window.pendo) {
+      window.pendo.track("google_auth_initiated", {
+        auth_page: "signup",
+        user_intent: "signup",
+      });
+    }
+
     window.location.href = response;
   };
 
@@ -163,6 +172,14 @@ const SignUp = () => {
                     <FaEye
                       onClick={() => {
                         setshowPassword(!showPassword);
+
+                        // Track password visibility toggle
+                        if (typeof window !== "undefined" && window.pendo) {
+                          window.pendo.track("password_visibility_toggled", {
+                            page: "signup",
+                            visibility_state: showPassword ? "hidden" : "visible",
+                          });
+                        }
                       }}
                       className="togglePassword_icon"
                     />
@@ -170,6 +187,14 @@ const SignUp = () => {
                     <FaEyeSlash
                       onClick={() => {
                         setshowPassword(!showPassword);
+
+                        // Track password visibility toggle
+                        if (typeof window !== "undefined" && window.pendo) {
+                          window.pendo.track("password_visibility_toggled", {
+                            page: "signup",
+                            visibility_state: showPassword ? "hidden" : "visible",
+                          });
+                        }
                       }}
                       className="togglePassword_icon"
                     />
@@ -226,12 +251,19 @@ const SignUp = () => {
                     data-unchecked="Organization"
                     data-checked="Individual"
                     onClick={() => {
+                      const newUserType = credentials.userType.value === "individual" ? authTypeOptions[1] : authTypeOptions[0];
+
+                      // Track account type selection
+                      if (typeof window !== "undefined" && window.pendo) {
+                        window.pendo.track("account_type_selected", {
+                          account_type: newUserType.value,
+                          page: "signup",
+                        });
+                      }
+
                       setCredentials((prev) => {
                         return {
-                          userType:
-                            prev.userType.value === "individual"
-                              ? authTypeOptions[1]
-                              : authTypeOptions[0],
+                          userType: newUserType,
                           email: "",
                           password: "",
                           name: "",

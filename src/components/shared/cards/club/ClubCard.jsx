@@ -37,6 +37,16 @@ const ClubCard = ({ club }) => {
           to={`/club/${club?.userName}`}
           aria-label={`Visit ${club?.name || "club"} page`}
           className="clubcard_cta_link"
+          onClick={() => {
+            // Track club profile viewed
+            if (typeof window !== "undefined" && window.pendo) {
+              window.pendo.track("club_profile_viewed", {
+                club_name: club?.name || "",
+                club_username: club?.userName || "",
+                viewer_type: "unknown",
+              });
+            }
+          }}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

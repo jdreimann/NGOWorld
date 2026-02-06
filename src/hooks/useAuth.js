@@ -22,6 +22,16 @@ export function useAuth(authType) {
         ...prev,
         email: "Please enter a valid email address",
       }));
+
+      // Track validation error
+      if (typeof window !== "undefined" && window.pendo) {
+        window.pendo.track("validation_error_displayed", {
+          error_field: "email",
+          error_message: "Please enter a valid email address",
+          form_type: authType === "signup" ? "signup" : "signin",
+        });
+      }
+
       return;
     }
 
@@ -54,12 +64,43 @@ export function useAuth(authType) {
         }),
       );
 
+      // Track sign-up or sign-in event
+      if (authType === "signup") {
+        if (typeof window !== "undefined" && window.pendo) {
+          window.pendo.track("user_signed_up", {
+            user_type: response.data.user?.userType || "unknown",
+            account_type: response.data.user?.userType || "unknown",
+            email: response.data.user?.email || "",
+            signup_method: "email_password",
+          });
+        }
+      } else {
+        if (typeof window !== "undefined" && window.pendo) {
+          window.pendo.track("user_signed_in", {
+            user_type: response.data.user?.userType || "unknown",
+            email: response.data.user?.email || "",
+            signin_method: "email_password",
+          });
+        }
+      }
+
       setTimeout(() => {
         navigate("/");
         setLoading(false);
       }, 1000);
     } else {
       showErrorToast(response?.data?.message);
+
+      // Track authentication error
+      if (typeof window !== "undefined" && window.pendo) {
+        window.pendo.track("authentication_error", {
+          error_type: response?.status >= 400 && response?.status < 500 ? "client_error" : "server_error",
+          error_message: response?.data?.message || "Authentication failed",
+          auth_method: "email_password",
+          page: authType === "signup" ? "signup" : "signin",
+        });
+      }
+
       setLoading(false);
     }
   }

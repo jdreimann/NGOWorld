@@ -119,6 +119,21 @@ const ProfileUpdate = ({ setOpenModal, refreshProfileData, profileData }) => {
       showSuccessToast(data?.data?.message);
       refreshProfileData();
       setOpenModal(false);
+
+      // Track profile update
+      if (typeof window !== "undefined" && window.pendo) {
+        const fieldsUpdated = [];
+        if (credentials.name !== profileData?.name) fieldsUpdated.push("name");
+        if (credentials.description !== profileData?.description) fieldsUpdated.push("description");
+        if (credentials.coverImage) fieldsUpdated.push("coverImage");
+
+        window.pendo.track("profile_updated", {
+          user_type: profileData?.userType || "club",
+          fields_updated: fieldsUpdated.join(", "),
+          has_cover_image_updated: !!credentials.coverImage,
+        });
+      }
+
       return;
     }
 

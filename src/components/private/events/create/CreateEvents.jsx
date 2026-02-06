@@ -52,8 +52,19 @@ const CreateEvents = ({ setshowCreateModal }) => {
   const handleCreateBase64 = useCallback(async (e) => {
     const base64 = await convertToBase64(e);
     setevent((prevEvent) => ({ ...prevEvent, coverImage: base64 }));
+
+    // Track event thumbnail upload
+    if (typeof window !== "undefined" && window.pendo) {
+      const file = e.target.files?.[0];
+      window.pendo.track("event_thumbnail_uploaded", {
+        file_size: file ? Math.round(file.size / 1024) : 0,
+        file_type: file?.type || "",
+        event_mode: event.mode || "",
+      });
+    }
+
     e.target.value = "";
-  }, []);
+  }, [event.mode]);
 
   const handleChange = (e) => {
     setevent({ ...event, [e.target.name]: e.target.value });
@@ -71,6 +82,15 @@ const CreateEvents = ({ setshowCreateModal }) => {
           className="crossButton"
           onClick={() => {
             setshowCreateModal(false);
+
+            // Track modal close
+            if (typeof window !== "undefined" && window.pendo) {
+              const hasPartialData = !!(event.name || event.description || event.uid);
+              window.pendo.track("create_event_modal_closed", {
+                has_partial_data: hasPartialData,
+                time_spent: "unknown",
+              });
+            }
           }}
         />
 
@@ -176,7 +196,17 @@ const CreateEvents = ({ setshowCreateModal }) => {
                 label="Event Mode"
                 className="select"
                 onChange={(e) => {
+                  const previousMode = event.mode;
                   handleChange(e);
+
+                  // Track event mode selection
+                  if (typeof window !== "undefined" && window.pendo) {
+                    window.pendo.track("event_mode_selected", {
+                      event_mode: e.target.value,
+                      changed_from: previousMode,
+                      changed_to: e.target.value,
+                    });
+                  }
                 }}
               >
                 <MenuItem value={"Online"}>Online</MenuItem>

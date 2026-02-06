@@ -14,6 +14,7 @@ import "./Events.scss";
 
 const Events = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const events = Array.from({ length: 20 }, () => ({
     _id: "673ac2814c6e89e58af8ca11",
@@ -38,8 +39,34 @@ const Events = () => {
             name=""
             id=""
             placeholder="Type to begin search, or use the filters"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+            }}
+            onKeyPress={(e) => {
+              if (e.key === "Enter" && searchQuery.trim()) {
+                // Track search initiation
+                if (typeof window !== "undefined" && window.pendo) {
+                  window.pendo.track("search_initiated", {
+                    search_query: searchQuery,
+                    search_context: "events",
+                    page: "events",
+                  });
+                }
+              }
+            }}
           />
-          <button>
+          <button
+            onClick={() => {
+              // Track filters clicked
+              if (typeof window !== "undefined" && window.pendo) {
+                window.pendo.track("filters_clicked", {
+                  page: "events",
+                  context: "events_list",
+                });
+              }
+            }}
+          >
             Filters <CiFilter />
           </button>
         </div>
@@ -48,6 +75,14 @@ const Events = () => {
           className="createevent"
           onClickfunction={() => {
             setShowCreateModal(true);
+
+            // Track create event modal opened
+            if (typeof window !== "undefined" && window.pendo) {
+              window.pendo.track("create_event_modal_opened", {
+                page: "events",
+                user_type: "unknown",
+              });
+            }
           }}
         >
           <FaPlus /> Create An Event
