@@ -17,6 +17,20 @@ const Home = () => {
       showSuccessToast(authData?.data?.message);
       dispatch(updateUserData(authData.data.user));
       dispatch(toggleUserLogin());
+
+      // Identify user in Pendo after successful OAuth authentication
+      if (window.pendo && authData.data.user) {
+        const user = authData.data.user;
+        window.pendo.identify({
+          visitor: {
+            id: user._id || user.id,
+            email: user.email,
+            full_name: user.name || user.fullName,
+            user_type: user.userType,
+            profile_completed: user.isProfileCompleted
+          }
+        });
+      }
     } else {
       showErrorToast(authData?.message);
     }
