@@ -68,6 +68,15 @@ const Navbar = () => {
 
     if (data?.status === 200) {
       showSuccessToast(data?.data?.message);
+
+      // Track user logout
+      if (typeof window !== "undefined" && window.pendo) {
+        window.pendo.track("user_logged_out", {
+          user_type: user?.userType || "unknown",
+          session_duration: "unknown",
+        });
+      }
+
       navigate("/");
       dispatch(resetUserData());
       localStorage.clear();
@@ -92,7 +101,21 @@ const Navbar = () => {
               {Links.map((item, index) => {
                 return (
                   <div key={index}>
-                    <Link key={index} className="navbar_link" to={item.link}>
+                    <Link
+                      key={index}
+                      className="navbar_link"
+                      to={item.link}
+                      onClick={() => {
+                        // Track navigation link click
+                        if (typeof window !== "undefined" && window.pendo) {
+                          window.pendo.track("navigation_link_clicked", {
+                            link_name: item.name,
+                            destination: item.link,
+                            is_logged_in: isLoggedIn,
+                          });
+                        }
+                      }}
+                    >
                       {item.name}
                     </Link>
                     <div

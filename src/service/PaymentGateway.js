@@ -2,11 +2,20 @@ import Axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-export default async function displayRazorpay(money) {
+export default async function displayRazorpay(money, clubName = "", clubId = "") {
   const data = await Axios.post(
     `${import.meta.env.VITE_API_URL}/payment/razorpay`,
     { amount: money },
   );
+
+  // Track donation initiation
+  if (typeof window !== "undefined" && window.pendo) {
+    window.pendo.track("donation_initiated", {
+      club_name: clubName,
+      club_id: clubId,
+      donation_amount: money,
+    });
+  }
 
   const options = {
     key: import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -17,6 +26,17 @@ export default async function displayRazorpay(money) {
     image: "https://i.ibb.co/JC4g0ZD/favicon.png",
     order_id: data.id,
     handler: function () {
+      // Track donation completion
+      if (typeof window !== "undefined" && window.pendo) {
+        window.pendo.track("donation_completed", {
+          club_name: clubName,
+          club_id: clubId,
+          donation_amount: money,
+          payment_method: "razorpay",
+          currency: data.currency || "INR",
+        });
+      }
+
       toast("🌈 Thankyou for the help.", {
         position: "top-right",
         autoClose: 1200,

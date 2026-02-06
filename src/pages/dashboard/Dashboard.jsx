@@ -21,6 +21,14 @@ const Dashboard = () => {
     {
       onSuccess: (data) => {
         dispatch(updateUserData(data?.user));
+
+        // Track dashboard viewed
+        if (typeof window !== "undefined" && window.pendo) {
+          window.pendo.track("dashboard_viewed", {
+            user_type: data?.user?.userType || "unknown",
+            has_completed_profile: data?.user?.config?.hasCompletedProfile || false,
+          });
+        }
       },
       onError: (error) => {
         showErrorToast(error?.response?.data?.message);
@@ -63,6 +71,15 @@ const Dashboard = () => {
               onClick={() => {
                 setOpenModal(true);
                 handleSetDefaultValues(profileData?.user);
+
+                // Track edit profile clicked
+                if (typeof window !== "undefined" && window.pendo) {
+                  window.pendo.track("edit_profile_clicked", {
+                    user_type: profileData?.user?.userType || "unknown",
+                    has_completed_profile: profileData?.user?.config?.hasCompletedProfile || false,
+                  });
+                }
+
                 console.log(profileData?.user);
               }}
             >
