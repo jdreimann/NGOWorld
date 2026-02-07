@@ -5,7 +5,7 @@ import useProfileCompletion from "@hooks/useProfileCompletion";
 import { updateUserData } from "@redux/slice/userSlice";
 import fetcher from "@utils/Fetcher";
 import { showErrorToast } from "@utils/Toasts";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import useSWR from "swr";
 import { Navbar, ProfileCompletion } from "../../components/shared";
@@ -21,6 +21,14 @@ const Dashboard = () => {
     {
       onSuccess: (data) => {
         dispatch(updateUserData(data?.user));
+
+        // Event 22: dashboard_viewed
+        if (window.pendo) {
+          window.pendo.track("dashboard_viewed", {
+            user_type: data?.user?.userType || "unknown",
+            organization_name: data?.user?.name || "unknown"
+          });
+        }
       },
       onError: (error) => {
         showErrorToast(error?.response?.data?.message);

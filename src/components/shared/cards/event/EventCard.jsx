@@ -3,7 +3,31 @@ import { IoMdArrowUp } from "react-icons/io";
 import { RiTwitterXLine } from "react-icons/ri";
 import "./EventCard.scss";
 
-const EventCard = () => {
+const EventCard = ({ event }) => {
+  const handleTwitterShare = () => {
+    // Event 20: event_shared_twitter
+    if (window.pendo) {
+      window.pendo.track("event_shared_twitter", {
+        event_id: event?._id || "unknown",
+        event_name: event?.name || "unknown",
+        share_source: "event_card"
+      });
+    }
+    // Twitter share logic would go here
+  };
+
+  const handleLinkCopy = () => {
+    // Event 21: event_link_copied
+    if (window.pendo) {
+      window.pendo.track("event_link_copied", {
+        event_id: event?._id || "unknown",
+        event_name: event?.name || "unknown",
+        share_source: "event_card"
+      });
+    }
+    // Copy link logic would go here
+  };
+
   return (
     <div className="eventcard_parent">
       <div className="eventcard_top">
@@ -13,8 +37,8 @@ const EventCard = () => {
         </div>
 
         <div className="eventcard_links">
-          <RiTwitterXLine />
-          <FiLink />
+          <RiTwitterXLine onClick={handleTwitterShare} style={{ cursor: 'pointer' }} />
+          <FiLink onClick={handleLinkCopy} style={{ cursor: 'pointer' }} />
         </div>
       </div>
 

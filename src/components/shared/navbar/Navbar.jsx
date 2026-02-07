@@ -67,6 +67,14 @@ const Navbar = () => {
     const data = await Logout();
 
     if (data?.status === 200) {
+      // Event 5: user_logged_out
+      if (window.pendo) {
+        window.pendo.track("user_logged_out", {
+          user_type: user?.userType || "unknown",
+          session_duration: "unknown" // Session duration would need to be tracked separately
+        });
+      }
+
       showSuccessToast(data?.data?.message);
       navigate("/");
       dispatch(resetUserData());
