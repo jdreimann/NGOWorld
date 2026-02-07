@@ -12,6 +12,15 @@ import "./styles/index.css";
 let vh = window.innerHeight * 0.01;
 document.documentElement.style.setProperty("--vh", `${vh}px`);
 
+// Initialize Pendo with anonymous visitor
+if (window.pendo) {
+  window.pendo.initialize({
+    visitor: {
+      id: 'ANONYMOUS_VISITOR_ID'
+    }
+  });
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <Provider store={store}>
     <HelmetProvider>

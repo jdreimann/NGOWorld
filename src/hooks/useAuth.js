@@ -54,6 +54,22 @@ export function useAuth(authType) {
         }),
       );
 
+      // Identify user in Pendo after successful authentication
+      if (window.pendo) {
+        const user = response.data.user;
+        window.pendo.identify({
+          visitor: {
+            id: user.id || user._id,
+            email: user.email,
+            full_name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+            userName: user.userName,
+            userType: user.userType,
+            hasCompletedProfile: user.config?.hasCompletedProfile || false,
+            isLoggedIn: true
+          }
+        });
+      }
+
       setTimeout(() => {
         navigate("/");
         setLoading(false);
