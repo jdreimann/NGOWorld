@@ -49,6 +49,12 @@ const Donate = () => {
   // Redirect user to login page if they are not logged in
   useEffect(() => {
     if (!Cookies.get("isLoggedIn")) {
+      // Event 12: donation_page_unauthenticated_redirect
+      if (window.pendo) {
+        window.pendo.track("donation_page_unauthenticated_redirect", {
+          redirect_source: "donate_page"
+        });
+      }
       toast.error("Please log in before donating");
       navigate("/user/login");
     }

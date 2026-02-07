@@ -13,7 +13,7 @@ export function useAuth(authType) {
   const dispatch = useDispatch();
 
   async function authenticateUser(credentials, setErrors) {
-    if (!checkInternetConnection()) {
+    if (!checkInternetConnection(authType === "signin" ? "user_sign_in" : "user_sign_up")) {
       return;
     }
 
@@ -54,11 +54,39 @@ export function useAuth(authType) {
         }),
       );
 
+      // Track successful authentication event
+      if (authType === "signup") {
+        // Event 1: user_signed_up
+        if (window.pendo) {
+          window.pendo.track("user_signed_up", {
+            user_type: response.data.user.userType,
+            account_type: response.data.user.userType,
+            registration_method: "email_password"
+          });
+        }
+      } else if (authType === "signin") {
+        // Event 2: user_signed_in
+        if (window.pendo) {
+          window.pendo.track("user_signed_in", {
+            user_type: response.data.user.userType,
+            login_method: "email_password"
+          });
+        }
+      }
+
       setTimeout(() => {
         navigate("/");
         setLoading(false);
       }, 1000);
     } else {
+      // Event 17: authentication_error
+      if (window.pendo) {
+        window.pendo.track("authentication_error", {
+          auth_type: authType,
+          error_message: response?.data?.message || "Unknown error",
+          error_field: "general"
+        });
+      }
       showErrorToast(response?.data?.message);
       setLoading(false);
     }

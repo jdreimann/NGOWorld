@@ -20,6 +20,14 @@ const ProfileCompletion = ({ setShowEditModal, refreshProfileData }) => {
       const imageURL = URL.createObjectURL(file);
       if (type === "cover") {
         setUploadedImage(imageURL);
+        // Event 16: profile_cover_image_uploaded
+        if (window.pendo) {
+          window.pendo.track("profile_cover_image_uploaded", {
+            upload_context: "profile_completion",
+            file_size: Math.round(file.size / 1024), // Size in KB
+            user_type: "club" // Profile completion is for organizations
+          });
+        }
       } else {
         setUploadedProfilePicture(imageURL);
       }
@@ -56,6 +64,15 @@ const ProfileCompletion = ({ setShowEditModal, refreshProfileData }) => {
                 });
 
                 if (data?.status === 200) {
+                  // Event 8: profile_completed
+                  if (window.pendo) {
+                    window.pendo.track("profile_completed", {
+                      organization_country: credentials?.address?.country || "unknown",
+                      profile_completion_time: "unknown", // Would need to track start time
+                      has_cover_image: uploadedImage ? true : false
+                    });
+                  }
+
                   showSuccessToast(data?.data?.message);
                   setShowEditModal(false);
                   refreshProfileData();

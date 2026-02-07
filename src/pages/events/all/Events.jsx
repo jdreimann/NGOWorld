@@ -14,6 +14,7 @@ import "./Events.scss";
 
 const Events = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const events = Array.from({ length: 20 }, () => ({
     _id: "673ac2814c6e89e58af8ca11",
@@ -25,6 +26,36 @@ const Events = () => {
     cart: [],
     __v: 0,
   }));
+
+  const handleSearch = (e) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+
+    // Debounce search tracking - only track when user pauses typing
+    if (query.length >= 3) {
+      setTimeout(() => {
+        // Event 23: search_performed
+        if (window.pendo && searchQuery === query) {
+          window.pendo.track("search_performed", {
+            search_query: query,
+            search_context: "events_page",
+            results_count: events.length // Would be actual filtered results
+          });
+        }
+      }, 1000);
+    }
+  };
+
+  const handleFilters = () => {
+    // Event 24: filters_applied
+    if (window.pendo) {
+      window.pendo.track("filters_applied", {
+        filter_types: "unknown", // Would need filter state to determine
+        active_filters: "unknown", // Would need filter state
+        results_count: events.length
+      });
+    }
+  };
 
   return (
     <>
@@ -38,8 +69,10 @@ const Events = () => {
             name=""
             id=""
             placeholder="Type to begin search, or use the filters"
+            value={searchQuery}
+            onChange={handleSearch}
           />
-          <button>
+          <button onClick={handleFilters}>
             Filters <CiFilter />
           </button>
         </div>
@@ -47,6 +80,13 @@ const Events = () => {
         <Button
           className="createevent"
           onClickfunction={() => {
+            // Event 19: create_event_modal_opened
+            if (window.pendo) {
+              window.pendo.track("create_event_modal_opened", {
+                source_page: "events",
+                user_type: "unknown" // Would need Redux access to get actual user type
+              });
+            }
             setShowCreateModal(true);
           }}
         >

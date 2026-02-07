@@ -65,14 +65,41 @@ export function useEvent(event) {
       const response = await CreateEvent(event);
 
       if (response.status === 201) {
+        // Event 6: event_created
+        if (window.pendo) {
+          window.pendo.track("event_created", {
+            event_mode: event.mode,
+            event_name: event.name,
+            event_platform: event.mode === "Online" ? event.platform : "N/A",
+            has_cover_image: event.coverImage ? true : false,
+            location_country: event.mode === "Offline" ? event.country : "N/A"
+          });
+        }
+
         showSuccessToast(response.data.message);
         setshowCreateModal(false);
 
         mutate(eventEndpoints.all);
       } else {
+        // Event 7: event_creation_failed
+        if (window.pendo) {
+          window.pendo.track("event_creation_failed", {
+            error_type: "api_error",
+            validation_errors: "N/A",
+            event_mode: event.mode
+          });
+        }
         showErrorToast(response.response.data.message);
       }
     } else {
+      // Event 7: event_creation_failed (validation errors)
+      if (window.pendo) {
+        window.pendo.track("event_creation_failed", {
+          error_type: "validation_error",
+          validation_errors: Object.keys(errors).join(", "),
+          event_mode: event.mode
+        });
+      }
       showErrorToast("Please fill all the required fields");
     }
   };

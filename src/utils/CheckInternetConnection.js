@@ -6,8 +6,15 @@ import { toast } from "react-toastify";
  *
  * @returns {boolean} - Returns true if there is an active internet connection, else returns false.
  */
-function checkInternetConnection() {
+function checkInternetConnection(actionAttempted = "unknown") {
   if (navigator.onLine === false) {
+    // Event 18: internet_connection_lost
+    if (window.pendo) {
+      window.pendo.track("internet_connection_lost", {
+        action_attempted: actionAttempted
+      });
+    }
+
     toast.error("Please check your internet connection", {
       position: "top-right",
       autoClose: 1200,

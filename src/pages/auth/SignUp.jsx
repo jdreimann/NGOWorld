@@ -28,6 +28,13 @@ const SignUp = () => {
 
   // Handlers
   const handleGoogle = async () => {
+    // Event 3: google_oauth_initiated
+    if (window.pendo) {
+      window.pendo.track("google_oauth_initiated", {
+        auth_page: "signup",
+        user_type_selected: credentials.userType.value
+      });
+    }
     const response = await GoogleAuth();
     window.location.href = response;
   };
@@ -227,9 +234,21 @@ const SignUp = () => {
                     data-checked="Individual"
                     onClick={() => {
                       setCredentials((prev) => {
+                        const fromType = prev.userType.value;
+                        const toType = fromType === "individual" ? "club" : "individual";
+
+                        // Event 13: account_type_switched
+                        if (window.pendo) {
+                          window.pendo.track("account_type_switched", {
+                            from_account_type: fromType,
+                            to_account_type: toType,
+                            page: "signup"
+                          });
+                        }
+
                         return {
                           userType:
-                            prev.userType.value === "individual"
+                            fromType === "individual"
                               ? authTypeOptions[1]
                               : authTypeOptions[0],
                           email: "",

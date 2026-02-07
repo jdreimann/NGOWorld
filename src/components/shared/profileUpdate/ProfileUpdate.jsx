@@ -45,6 +45,14 @@ const ProfileUpdate = ({ setOpenModal, refreshProfileData, profileData }) => {
       const imageURL = URL.createObjectURL(file);
       if (type === "cover") {
         setUploadedImage(imageURL);
+        // Event 16: profile_cover_image_uploaded
+        if (window.pendo) {
+          window.pendo.track("profile_cover_image_uploaded", {
+            upload_context: "profile_update",
+            file_size: Math.round(file.size / 1024), // Size in KB
+            user_type: profileData?.userType || "unknown"
+          });
+        }
       } else {
         setUploadedProfilePicture(imageURL);
       }
@@ -116,6 +124,26 @@ const ProfileUpdate = ({ setOpenModal, refreshProfileData, profileData }) => {
     });
 
     if (data.status === STATUSCODE.OK) {
+      // Event 9: profile_updated
+      if (window.pendo) {
+        // Track which fields were updated
+        const updatedFields = [];
+        if (credentials.description !== profileData?.description) updatedFields.push("description");
+        if (credentials.name !== profileData?.name) updatedFields.push("name");
+        if (credentials.address?.line1 !== profileData?.address?.line1) updatedFields.push("address_line1");
+        if (credentials.address?.line2 !== profileData?.address?.line2) updatedFields.push("address_line2");
+        if (credentials.address?.city !== profileData?.address?.city) updatedFields.push("city");
+        if (credentials.address?.state !== profileData?.address?.state) updatedFields.push("state");
+        if (credentials.address?.country !== profileData?.address?.country) updatedFields.push("country");
+        if (credentials.address?.pincode !== profileData?.address?.pincode) updatedFields.push("pincode");
+
+        window.pendo.track("profile_updated", {
+          fields_updated: updatedFields.join(", "),
+          user_type: profileData?.userType || "unknown",
+          has_new_cover_image: uploadedImage ? true : false
+        });
+      }
+
       showSuccessToast(data?.data?.message);
       refreshProfileData();
       setOpenModal(false);

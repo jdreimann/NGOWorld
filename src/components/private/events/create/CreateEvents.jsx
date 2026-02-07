@@ -50,10 +50,21 @@ const CreateEvents = ({ setshowCreateModal }) => {
   const { validateEvent, submitCallback } = useEvent(event);
 
   const handleCreateBase64 = useCallback(async (e) => {
+    const file = e.target.files[0];
     const base64 = await convertToBase64(e);
     setevent((prevEvent) => ({ ...prevEvent, coverImage: base64 }));
+
+    // Event 14: event_thumbnail_uploaded
+    if (window.pendo && file) {
+      window.pendo.track("event_thumbnail_uploaded", {
+        file_size: Math.round(file.size / 1024), // Size in KB
+        file_type: file.type,
+        event_mode: event.mode
+      });
+    }
+
     e.target.value = "";
-  }, []);
+  }, [event.mode]);
 
   const handleChange = (e) => {
     setevent({ ...event, [e.target.name]: e.target.value });
@@ -177,6 +188,13 @@ const CreateEvents = ({ setshowCreateModal }) => {
                 className="select"
                 onChange={(e) => {
                   handleChange(e);
+                  // Event 15: event_mode_selected
+                  if (window.pendo) {
+                    window.pendo.track("event_mode_selected", {
+                      event_mode: e.target.value,
+                      platform_selected: e.target.value === "Online" ? event.platform : "N/A"
+                    });
+                  }
                 }}
               >
                 <MenuItem value={"Online"}>Online</MenuItem>

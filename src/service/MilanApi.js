@@ -118,6 +118,16 @@ export const successCallback = async () => {
       },
     });
 
+    // Event 4: google_oauth_success
+    if (response?.status === 200 || response?.status === 201) {
+      if (window.pendo) {
+        window.pendo.track("google_oauth_success", {
+          user_type: response.data?.user?.userType || "unknown",
+          is_new_user: response.data?.isNewUser || false
+        });
+      }
+    }
+
     return response;
   } catch (err) {
     return err;
